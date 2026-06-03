@@ -1,0 +1,21 @@
+# Dependencies
+/node_modules
+
+# Next.js build output
+/.next
+/out
+
+# Test coverage
+/coverage
+
+# Log data — the mount target stays empty in git (keep the folder, drop the contents)
+/data/logs/*
+!/data/logs/.gitkeep
+
+# Environment overrides
+.env
+.env.local
+
+# Editor / OS noise
+.DS_Store
+*.log
