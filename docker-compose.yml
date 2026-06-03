@@ -1,0 +1,31 @@
+# docker compose up → http://localhost:8989
+#
+# Defaults:
+#   - Mounts ./data/logs:/app/data/logs:ro so files dropped into
+#     log-visualizer/data/logs/ are immediately visible.
+#   - Override the source path with LOG_DIR before `docker compose up`,
+#     for example:
+#
+#       LOG_DIR=../data/logs docker compose up
+#
+#   - To browse additional folders without restart, mount them in too
+#     and use the in-UI path control:
+#
+#       volumes:
+#         - ./data/logs:/app/data/logs:ro
+#         - /var/log/myapp:/extra/myapp:ro
+
+services:
+  log-visualizer:
+    build: .
+    container_name: log-visualizer
+    ports:
+      - "8989:8989"
+    volumes:
+      - ${LOG_DIR:-./data/logs}:/app/data/logs:ro
+    environment:
+      LOG_DIR: /app/data/logs
+      APP_TITLE: ${APP_TITLE:-Log Visualizer}
+      INITIAL_LINES: ${INITIAL_LINES:-2000}
+      TAIL_POLL_INTERVAL_MS: ${TAIL_POLL_INTERVAL_MS:-500}
+    restart: unless-stopped
