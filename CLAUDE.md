@@ -1,6 +1,6 @@
 # CLAUDE.md — Standard Logging Adoption Playbook
 
-This repo is **Log Visualizer**: a generic Next.js app that watches a folder of
+This repo is **log-geulis**: a generic Next.js app that watches a folder of
 log files and renders them Grafana-style (level badges, search, time-range,
 live tail, split view). It reads exactly one wire format — the
 [Standard Log Format](docs/LOG_FORMAT.md).

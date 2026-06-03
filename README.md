@@ -1,16 +1,34 @@
-# Log Visualizer
+# log-geulis
 
-A small, generic Next.js app that watches a folder of log files and
-gives you a Grafana-style view of the newest runs: structured rows,
+> *geulis* (Sundanese): beautiful — because your logs deserve to be.
+
+**log-geulis** is a small, generic Next.js app that watches a folder of log
+files and gives you a Grafana-style view of the newest runs: structured rows,
 level badges, search, time-range picker, auto-refresh, live tail, and a
-draggable split view for two files side-by-side.
+draggable split view for two files side-by-side. It exists to *beautify* an
+otherwise unreadable logging system — turning raw text into something you can
+actually scan, search, and analyze visually.
 
-Designed to be dropped into any project that follows the
-[standard log format](docs/LOG_FORMAT.md).
+It pairs a viewer with a standard: any project that emits the
+[standard log format](docs/LOG_FORMAT.md) becomes instantly visualizable — no
+per-project configuration. Drop the format into your app (see
+[CLAUDE.md](CLAUDE.md) for an agent-driven adoption playbook), point log-geulis
+at the log folder, and go.
+
+| | |
+| ---------------- | ----------------------------------------------------------- |
+| **Name**         | log-geulis (*geulis* = "beautiful" in Sundanese)           |
+| **What**         | Log viewer + a language-agnostic standard log format        |
+| **Why**          | Beautify logging — readable, scannable, visually analyzable logs |
+| **Format**       | `<TIMESTAMP> \| <LEVEL> \| <MODULE> \| <MESSAGE>` — see [docs/LOG_FORMAT.md](docs/LOG_FORMAT.md) |
+| **Stack**        | Next.js 14 (App Router) · React 18 · TypeScript · Zustand · Tailwind · Vitest |
+| **Runs on**      | <http://localhost:8989> (Docker or `npm run dev`)           |
+| **Adoption**     | [CLAUDE.md](CLAUDE.md) — drop into any project to convert its logging |
+| **Scope**        | Single-user dev tool — bind to localhost only               |
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  Log Visualizer                                            ─ 12px +  ☀      │
+│  log-geulis                                                ─ 12px +  ☀      │
 ├──────────────┬───────────────────────────────────────────────────────────────┤
 │ Files        │  A  -.log  ●live  ☑INFO ☑WARN ☑ERROR  [search…]              │
 │              │     1 234 of 2 800   ⏱ Last 1 hour  🔗 Sync  ↻ 10s ▾         │
@@ -119,7 +137,7 @@ All settings come from environment variables; defaults live in
 | Variable                | Default                | Purpose                                                       |
 | ----------------------- | ---------------------- | ------------------------------------------------------------- |
 | `LOG_DIR`               | `/app/data/logs`       | Where the server reads logs from (mounted into the container).|
-| `APP_TITLE`             | `Log Visualizer`       | Title shown in the header.                                    |
+| `APP_TITLE`             | `log-geulis`           | Title shown in the header.                                    |
 | `INITIAL_LINES`         | `2000`                 | Lines fetched on file open.  Live tail picks up from EOF.     |
 | `TAIL_POLL_INTERVAL_MS` | `500`                  | Filesystem-poll cadence for the SSE tail.                     |
 
