@@ -2,27 +2,38 @@
 
 > *geulis* (Sundanese): beautiful — because your logs deserve to be.
 
-**log-geulis** is a small, generic Next.js app that watches a folder of log
-files and gives you a Grafana-style view of the newest runs: structured rows,
-level badges, search, time-range picker, auto-refresh, live tail, and a
-draggable split view for two files side-by-side. It exists to *beautify* an
-otherwise unreadable logging system — turning raw text into something you can
-actually scan, search, and analyze visually.
+**log-geulis** is two things that work together:
 
-It pairs a viewer with a standard: any project that emits the
-[standard log format](docs/LOG_FORMAT.md) becomes instantly visualizable — no
-per-project configuration. Drop the format into your app (see
-[CLAUDE.md](CLAUDE.md) for an agent-driven adoption playbook), point log-geulis
-at the log folder, and go.
+1. **A language-agnostic standard log format** — a single, simple wire format
+   (`<TIMESTAMP> | <LEVEL> | <MODULE> | <MESSAGE>`) that *any* project can emit,
+   whatever its language or logging library (Python `logging`, Node `pino` /
+   `winston`, Go `slog` / `zap`, bare `print` / `console.log`, …). See
+   [docs/LOG_FORMAT.md](docs/LOG_FORMAT.md).
+2. **A viewer for it** — a small web app that watches a folder of these log
+   files and gives you a Grafana-style view of the newest runs: structured rows,
+   level badges, search, time-range picker, auto-refresh, live tail, and a
+   draggable split view for two files side-by-side.
+
+It exists to *beautify* an otherwise unreadable logging system — turning raw
+text into something you can actually scan, search, and analyze visually.
+
+The format is the contract; the viewer is one consumer of it. Any project that
+emits the [standard log format](docs/LOG_FORMAT.md) becomes instantly
+visualizable — no per-project configuration. Drop the format into your app (see
+[CLAUDE.md](CLAUDE.md) for an agent-driven adoption playbook that works in any
+codebase), point log-geulis at the log folder, and go. The viewer itself is
+built with Next.js, but adopting the format requires none of that stack — only
+that your logs are written in the standard shape.
 
 | | |
 | ---------------- | ----------------------------------------------------------- |
 | **Name**         | log-geulis (*geulis* = "beautiful" in Sundanese)           |
-| **What**         | Log viewer + a language-agnostic standard log format        |
+| **What**         | A language-agnostic standard log format + a viewer that renders it |
 | **Why**          | Beautify logging — readable, scannable, visually analyzable logs |
 | **Format**       | `<TIMESTAMP> \| <LEVEL> \| <MODULE> \| <MESSAGE>` — see [docs/LOG_FORMAT.md](docs/LOG_FORMAT.md) |
-| **Stack**        | Next.js 14 (App Router) · React 18 · TypeScript · Zustand · Tailwind · Vitest |
-| **Runs on**      | <http://localhost:8989> (Docker or `npm run dev`)           |
+| **Works with**   | Any language / logging library — Python, Node, Go, … (the format is just text) |
+| **Viewer stack** | Next.js 14 (App Router) · React 18 · TypeScript · Zustand · Tailwind · Vitest |
+| **Viewer runs on** | <http://localhost:8989> (Docker or `npm run dev`)         |
 | **Adoption**     | [CLAUDE.md](CLAUDE.md) — drop into any project to convert its logging |
 | **Scope**        | Single-user dev tool — bind to localhost only               |
 
@@ -49,7 +60,18 @@ at the log folder, and go.
    URLs, paths, JSON keys, numbers, [job=…] tags  →  colored per theme
 ```
 
-## Quick start
+## Two ways to use this
+
+- **Adopt the format in your project** (any language). You don't need this repo
+  running, or Node, or Docker — you only need your logs written in the standard
+  shape. Hand [CLAUDE.md](CLAUDE.md) to an agent in your codebase and it will
+  inventory your current logging, centralize a formatter, and route output to
+  the partitioned `{root}/{YYYY-MM-DD}/{HH}/{file}.log` layout. Full spec and
+  per-language recipes (Python / Node / Go) live in
+  [docs/LOG_FORMAT.md](docs/LOG_FORMAT.md).
+- **Run the viewer** to look at those logs — see below.
+
+## Run the viewer
 
 From this directory:
 
@@ -143,8 +165,12 @@ All settings come from environment variables; defaults live in
 
 ## Architecture
 
+This is the layout of the **viewer**. Adopting the standard format in your own
+project requires none of it — only [docs/LOG_FORMAT.md](docs/LOG_FORMAT.md) and
+[CLAUDE.md](CLAUDE.md).
+
 ```
-log-visualizer/
+log-geulis/
 ├── Dockerfile                 # multistage node:20-alpine → standalone
 ├── docker-compose.yml         # port 8989, ./data/logs:/app/data/logs:ro
 ├── package.json               # next, react, zustand, react-resizable-panels, …
@@ -205,12 +231,11 @@ log-visualizer/
     └── filter.test.ts
 ```
 
-## Develop without Docker
+## Develop the viewer without Docker
 
 ```bash
-cd log-visualizer
 npm install
-LOG_DIR=../data/logs npm run dev
+LOG_DIR=./data/logs npm run dev
 # → http://localhost:8989
 ```
 
@@ -221,10 +246,3 @@ npm test          # one-shot
 npm run test:watch
 ```
 
-## Why gitignored?
-
-This is a generic tool I expect to lift out into its own repo later.
-The parent project's `.gitignore` excludes `log-visualizer/` so the
-sub-tree stays local until then.  Move it out, replace the
-`data/logs/.gitkeep` mount with whatever your new project produces, and
-nothing needs to change in here.
