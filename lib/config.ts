@@ -32,7 +32,7 @@ export function getSettings(): Settings {
   );
   return {
     defaultLogDir,
-    appTitle: process.env.APP_TITLE ?? "Log Visualizer",
+    appTitle: process.env.APP_TITLE ?? "log-geulis",
     initialLines: envInt("INITIAL_LINES", 2000),
     tailPollIntervalMs: envInt("TAIL_POLL_INTERVAL_MS", 500),
   };

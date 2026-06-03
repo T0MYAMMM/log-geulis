@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const APP_TITLE = process.env.APP_TITLE ?? "Log Visualizer";
+const APP_TITLE = process.env.APP_TITLE ?? "log-geulis";
 
 export const metadata: Metadata = {
   title: APP_TITLE,

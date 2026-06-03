@@ -16,7 +16,7 @@ import { useServerSettings } from "./PathControl";
 export function AppShell() {
   const settings = useServerSettings();
   const splitEnabled = useAppStore((s) => s.splitEnabled);
-  const title = settings?.app_title ?? "Log Visualizer";
+  const title = settings?.app_title ?? "log-geulis";
   const defaultLogDir = settings?.default_log_dir ?? "/app/data/logs";
 
   return (
