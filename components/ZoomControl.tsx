@@ -5,15 +5,15 @@ import { useEffect } from "react";
 import { useAppStore } from "@/store/useAppStore";
 
 /**
- * Terminal-zoom control.
+ * Log-text size control (navbar).
  *
- * Adjusts the `--log-font-size` CSS variable so only the log viewer area
- * resizes — the chrome (header, sidebar) stays at its native size.  Three
- * input methods, all routed through the same store action:
+ * Adjusts ONLY the `--log-font-size` CSS variable so the log viewer text
+ * resizes while the rest of the chrome stays put. Whole-website scaling is
+ * a separate concern — see Settings → Interface scale, and the browser's
+ * own Ctrl+± (which we intentionally leave alone here).
  *
- *   - Buttons:    -, default, +
- *   - Keyboard:   Ctrl/Cmd + plus, Ctrl/Cmd + minus, Ctrl/Cmd + 0
- *   - Wheel:      Ctrl + scroll over the log viewer (handled in LogViewer)
+ *   - Buttons:  -, default, +
+ *   - Wheel:    Ctrl + scroll over the log viewer (handled in LogViewer)
  */
 export function ZoomControl() {
   const fontSize = useAppStore((s) => s.logFontSize);
@@ -24,26 +24,11 @@ export function ZoomControl() {
     document.documentElement.style.setProperty("--log-font-size", `${fontSize}px`);
   }, [fontSize]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
-      if (e.key === "+" || e.key === "=") {
-        e.preventDefault();
-        bump(1);
-      } else if (e.key === "-") {
-        e.preventDefault();
-        bump(-1);
-      } else if (e.key === "0") {
-        e.preventDefault();
-        setFontSize(12);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [bump, setFontSize]);
-
   return (
-    <div className="flex items-center gap-1 rounded border border-border bg-bg p-0.5">
+    <div
+      className="flex items-center gap-1 rounded border border-border bg-bg p-0.5"
+      title="Log text size (viewer only)"
+    >
       <button
         type="button"
         onClick={() => bump(-1)}

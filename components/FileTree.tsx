@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useAppStore } from "@/store/useAppStore";
+import { useUiStore } from "@/store/useUiStore";
 import type { FileMeta, FilesResponse } from "@/lib/types";
 
 /**
@@ -19,6 +20,7 @@ export function FileTree() {
   const setPaneFile = useAppStore((s) => s.setPaneFile);
   const paneA = useAppStore((s) => s.panes.A.filePath);
   const paneB = useAppStore((s) => s.panes.B.filePath);
+  const query = useUiStore((s) => s.query);
 
   const [files, setFiles] = useState<FileMeta[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,16 @@ export function FileTree() {
     };
   }, [logRoot]);
 
-  const grouped = useMemo(() => groupByDate(files), [files]);
+  // The topbar's global search filters the tree by file name / path.
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return files;
+    return files.filter(
+      (f) => f.name.toLowerCase().includes(q) || f.path.toLowerCase().includes(q),
+    );
+  }, [files, query]);
+
+  const grouped = useMemo(() => groupByDate(filtered), [filtered]);
 
   if (loading) {
     return <Empty>Loading…</Empty>;
@@ -64,6 +75,9 @@ export function FileTree() {
   }
   if (files.length === 0) {
     return <Empty>No *.log files found.</Empty>;
+  }
+  if (filtered.length === 0) {
+    return <Empty>No files match “{query.trim()}”.</Empty>;
   }
 
   return (

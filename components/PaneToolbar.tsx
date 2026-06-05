@@ -5,7 +5,10 @@ import { LOG_LEVELS, type LogLevel } from "@/lib/types";
 
 interface ToolbarProps {
   paneId: "A" | "B";
-  filePath: string | null;
+  /** Source label — a file path (live) or a pasted-source name. */
+  label: string | null;
+  /** Whether the active source is a live file or a pasted/uploaded one. */
+  kindBadge?: "live" | "pasted";
   visibleCount: number;
   totalCount: number;
   liveDotKind: "idle" | "live" | "error" | "closed";
@@ -16,13 +19,14 @@ interface ToolbarProps {
 /**
  * Per-pane toolbar.
  *
- * Holds: pane badge, file label, level filter chips, search input, entry
- * counters, live-tail status dot, plus a right-aligned `extras` slot for
- * TimePicker / RefreshPicker (Phase 6) and LockToggle (Phase 7).
+ * Holds: pane badge, source label + kind chip, level filter chips, search
+ * input, entry counters, live-tail status dot, plus a right-aligned
+ * `extras` slot for TimePicker / RefreshPicker and LockToggle.
  */
 export function PaneToolbar({
   paneId,
-  filePath,
+  label,
+  kindBadge,
   visibleCount,
   totalCount,
   liveDotKind,
@@ -42,11 +46,22 @@ export function PaneToolbar({
       onMouseDown={() => setActivePane(paneId)}
     >
       <PaneBadge paneId={paneId} active={activePane === paneId && splitEnabled} />
+      {label && kindBadge ? (
+        <span
+          className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
+            kindBadge === "pasted"
+              ? "bg-accent-soft text-accent"
+              : "bg-bg-3 text-muted"
+          }`}
+        >
+          {kindBadge}
+        </span>
+      ) : null}
       <span
         className="min-w-0 truncate font-mono text-[11px] text-fg"
-        title={filePath ?? ""}
+        title={label ?? ""}
       >
-        {filePath ?? "no file selected"}
+        {label ?? "no source selected"}
       </span>
       <span className="flex items-center gap-1 text-[11px] text-muted">
         <LiveDot kind={liveDotKind} />

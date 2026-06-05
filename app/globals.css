@@ -4,119 +4,352 @@
 
 /* ── Theme tokens ───────────────────────────────────────────────────── */
 
-:root {
-  /* Light (default) — clean GitHub-ish neutral. */
-  --bg: #ffffff;
-  --bg-2: #f6f8fa;
-  --bg-3: #eef1f4;
-  --border: #d1d9e0;
-  --fg: #1f2328;
-  --muted: #6e7781;
-  --muted-2: #8b949e;
-  --accent: #0969da;
-  --accent-soft: #ddebfb;
+/*
+ * THEME SYSTEM
+ * ------------
+ * Each theme declares only a small BASE palette (the 21 vars below). The
+ * many log-level backgrounds and inline syntax tokens are DERIVED from that
+ * base in one shared rule, so adding a VSCode-style theme means writing one
+ * compact block — no per-token tuning. `:root` is the default (Editorial
+ * Light); `[data-theme="…"]` blocks override the base for every other theme.
+ */
 
+:root {
+  /* ── Base palette — Editorial Light (default) ── */
+  --bg: oklch(0.992 0.004 83);
+  --bg-2: oklch(0.968 0.008 80);
+  --bg-3: oklch(0.93 0.012 76);
+  --card: oklch(1 0.002 83);
+  --border: oklch(0.9 0.011 74);
+  --fg: oklch(0.205 0.014 58);
+  --muted: oklch(0.515 0.02 58);
+  --muted-2: oklch(0.62 0.022 60);
+  --brand: oklch(0.585 0.13 42);
+  --brand-foreground: oklch(0.99 0.005 83);
   --debug: #6e7781;
   --info: #0969da;
   --warning: #9a6700;
   --error: #cf222e;
   --critical: #a40e26;
-
-  --debug-bg: rgba(110, 119, 129, 0.08);
-  --info-bg: rgba(9, 105, 218, 0.10);
-  --warning-bg: rgba(154, 103, 0, 0.10);
-  --error-bg: rgba(207, 34, 46, 0.10);
-  --critical-bg: rgba(164, 14, 38, 0.14);
-
   --live-dot: #1a7f37;
   --err-dot: #cf222e;
-
   --mark-bg: rgba(240, 184, 74, 0.45);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.02 60 / 0.04), 0 8px 24px -12px oklch(0.2 0.02 60 / 0.12);
+  --shadow-lift: 0 2px 4px oklch(0.2 0.02 60 / 0.05), 0 18px 40px -16px oklch(0.2 0.02 60 / 0.18);
+  --grain: oklch(0.55 0.05 60 / 0.025);
 
-  /* Inline message-syntax colors — modelled on the standard 16-color
-     terminal palette and tuned for readability on a white background. */
-  --tok-url:           #0969da;
-  --tok-path:          #0a3622;
-  --tok-string:        #6f42c1;
-  --tok-key:           #953800;
-  --tok-number:        #8250df;
-  --tok-bool:          #cf6c1e;
-  --tok-keyword:       #8250df;
-  --tok-jobtag-fg:     #6e7781;
-  --tok-jobtag-bg:     rgba(110, 119, 129, 0.12);
-
-  --tok-method-get:    #1a7f37;
-  --tok-method-post:   #9a6700;
-  --tok-method-put:    #0969da;
-  --tok-method-delete: #cf222e;
-  --tok-method-patch:  #8250df;
-  --tok-method-head:   #6e7781;
-  --tok-method-options:#6e7781;
-
-  --tok-status-2xx:    #1a7f37;
-  --tok-status-3xx:    #9a6700;
-  --tok-status-4xx:    #cf6c1e;
-  --tok-status-5xx:    #cf222e;
-
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* ── Metrics + fonts (theme-agnostic) ── */
+  --radius: 0.5rem;
+  --font-sans: var(--font-hanken), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace;
-
   --log-font-size: 12px;
 }
 
-[data-theme="dark"] {
-  /* Dracula — https://draculatheme.com/ */
-  --bg: #282a36;
-  --bg-2: #21222c;
-  --bg-3: #44475a;
-  --border: #44475a;
-  --fg: #f8f8f2;
-  --muted: #6272a4;
-  --muted-2: #a09cc9;
-  --accent: #bd93f9;
-  --accent-soft: #44475a;
+/* ── Derived tokens — computed from whichever theme's base palette is
+   active. These live only here (never in a theme block), so every theme
+   gets coherent level fills and syntax highlighting for free. ── */
+:root {
+  --accent: var(--brand);
+  --accent-soft: color-mix(in srgb, var(--brand) 14%, transparent);
 
+  --debug-bg: color-mix(in srgb, var(--debug) 12%, transparent);
+  --info-bg: color-mix(in srgb, var(--info) 12%, transparent);
+  --warning-bg: color-mix(in srgb, var(--warning) 14%, transparent);
+  --error-bg: color-mix(in srgb, var(--error) 16%, transparent);
+  --critical-bg: color-mix(in srgb, var(--critical) 18%, transparent);
+
+  --tok-url: var(--info);
+  --tok-path: color-mix(in srgb, var(--live-dot) 62%, var(--fg));
+  --tok-string: var(--warning);
+  --tok-key: var(--brand);
+  --tok-number: var(--critical);
+  --tok-bool: var(--warning);
+  --tok-keyword: var(--brand);
+  --tok-jobtag-fg: var(--muted);
+  --tok-jobtag-bg: color-mix(in srgb, var(--muted) 16%, transparent);
+
+  --tok-method-get: var(--live-dot);
+  --tok-method-post: var(--warning);
+  --tok-method-put: var(--info);
+  --tok-method-delete: var(--error);
+  --tok-method-patch: var(--brand);
+  --tok-method-head: var(--muted);
+  --tok-method-options: var(--muted);
+
+  --tok-status-2xx: var(--live-dot);
+  --tok-status-3xx: var(--warning);
+  --tok-status-4xx: var(--warning);
+  --tok-status-5xx: var(--error);
+}
+
+/* ============================================================
+   THEME GALLERY — each block overrides only the base palette.
+   ============================================================ */
+
+[data-theme="dark"] {
+  /* Editorial Dark — warm neutrals + terracotta accent */
+  --bg: oklch(0.175 0.01 58);
+  --bg-2: oklch(0.213 0.012 58);
+  --bg-3: oklch(0.27 0.014 58);
+  --card: oklch(0.213 0.012 58);
+  --border: oklch(1 0 0 / 0.1);
+  --fg: oklch(0.96 0.006 83);
+  --muted: oklch(0.71 0.016 78);
+  --muted-2: oklch(0.62 0.02 72);
+  --brand: oklch(0.72 0.12 48);
+  --brand-foreground: oklch(0.18 0.01 58);
   --debug: #6272a4;
   --info: #8be9fd;
   --warning: #f1fa8c;
   --error: #ff5555;
   --critical: #ff79c6;
-
-  --debug-bg: rgba(98, 114, 164, 0.18);
-  --info-bg: rgba(139, 233, 253, 0.12);
-  --warning-bg: rgba(241, 250, 140, 0.14);
-  --error-bg: rgba(255, 85, 85, 0.18);
-  --critical-bg: rgba(255, 121, 198, 0.18);
-
   --live-dot: #50fa7b;
   --err-dot: #ff5555;
-
   --mark-bg: rgba(241, 250, 140, 0.45);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.018);
+}
 
-  /* Dracula token palette — saturated, matches the official theme.
-     https://draculatheme.com/contribute */
-  --tok-url:           #8be9fd;
-  --tok-path:          #80c4d8;
-  --tok-string:        #f1fa8c;
-  --tok-key:           #ff79c6;
-  --tok-number:        #bd93f9;
-  --tok-bool:          #ffb86c;
-  --tok-keyword:       #ff79c6;
-  --tok-jobtag-fg:     #6272a4;
-  --tok-jobtag-bg:     rgba(98, 114, 164, 0.22);
+[data-theme="github-light"] {
+  --bg: #ffffff;
+  --bg-2: #f6f8fa;
+  --bg-3: #eaeef2;
+  --card: #ffffff;
+  --border: #d1d9e0;
+  --fg: #1f2328;
+  --muted: #656d76;
+  --muted-2: #8b949e;
+  --brand: #0969da;
+  --brand-foreground: #ffffff;
+  --debug: #6e7781;
+  --info: #0969da;
+  --warning: #9a6700;
+  --error: #cf222e;
+  --critical: #a40e26;
+  --live-dot: #1a7f37;
+  --err-dot: #cf222e;
+  --mark-bg: rgba(240, 184, 74, 0.45);
+  --shadow-soft: 0 1px 2px #0000000a, 0 8px 24px -12px #0000001f;
+  --shadow-lift: 0 2px 4px #0000000d, 0 18px 40px -16px #0000002e;
+  --grain: rgba(110, 90, 60, 0.03);
+}
 
-  --tok-method-get:    #50fa7b;
-  --tok-method-post:   #f1fa8c;
-  --tok-method-put:    #8be9fd;
-  --tok-method-delete: #ff5555;
-  --tok-method-patch:  #ff79c6;
-  --tok-method-head:   #6272a4;
-  --tok-method-options:#6272a4;
+[data-theme="solarized-light"] {
+  --bg: #fdf6e3;
+  --bg-2: #eee8d5;
+  --bg-3: #e3ddc8;
+  --card: #fefbf0;
+  --border: #ddd6c1;
+  --fg: #586e75;
+  --muted: #93a1a1;
+  --muted-2: #839496;
+  --brand: #268bd2;
+  --brand-foreground: #fdf6e3;
+  --debug: #93a1a1;
+  --info: #2aa198;
+  --warning: #b58900;
+  --error: #dc322f;
+  --critical: #d33682;
+  --live-dot: #859900;
+  --err-dot: #dc322f;
+  --mark-bg: rgba(181, 137, 0, 0.25);
+  --shadow-soft: 0 1px 2px #0000000a, 0 8px 24px -12px #0000001f;
+  --shadow-lift: 0 2px 4px #0000000d, 0 18px 40px -16px #0000002e;
+  --grain: rgba(120, 100, 40, 0.035);
+}
 
-  --tok-status-2xx:    #50fa7b;
-  --tok-status-3xx:    #f1fa8c;
-  --tok-status-4xx:    #ffb86c;
-  --tok-status-5xx:    #ff5555;
+[data-theme="dracula"] {
+  --bg: #282a36;
+  --bg-2: #21222c;
+  --bg-3: #343746;
+  --card: #2d2f3d;
+  --border: #44475a;
+  --fg: #f8f8f2;
+  --muted: #6272a4;
+  --muted-2: #7b88b8;
+  --brand: #bd93f9;
+  --brand-foreground: #282a36;
+  --debug: #6272a4;
+  --info: #8be9fd;
+  --warning: #f1fa8c;
+  --error: #ff5555;
+  --critical: #ff79c6;
+  --live-dot: #50fa7b;
+  --err-dot: #ff5555;
+  --mark-bg: rgba(241, 250, 140, 0.4);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.018);
+}
+
+[data-theme="tokyo-night"] {
+  --bg: #1a1b26;
+  --bg-2: #16161e;
+  --bg-3: #24283b;
+  --card: #1f2335;
+  --border: #2a2e45;
+  --fg: #c0caf5;
+  --muted: #565f89;
+  --muted-2: #737aa2;
+  --brand: #7aa2f7;
+  --brand-foreground: #1a1b26;
+  --debug: #565f89;
+  --info: #7dcfff;
+  --warning: #e0af68;
+  --error: #f7768e;
+  --critical: #bb9af7;
+  --live-dot: #9ece6a;
+  --err-dot: #f7768e;
+  --mark-bg: rgba(224, 175, 104, 0.32);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.016);
+}
+
+[data-theme="nord"] {
+  --bg: #2e3440;
+  --bg-2: #2b303b;
+  --bg-3: #3b4252;
+  --card: #323845;
+  --border: #434c5e;
+  --fg: #eceff4;
+  --muted: #7b88a1;
+  --muted-2: #9aa5bd;
+  --brand: #88c0d0;
+  --brand-foreground: #2e3440;
+  --debug: #616e88;
+  --info: #81a1c1;
+  --warning: #ebcb8b;
+  --error: #bf616a;
+  --critical: #b48ead;
+  --live-dot: #a3be8c;
+  --err-dot: #bf616a;
+  --mark-bg: rgba(235, 203, 139, 0.3);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.016);
+}
+
+[data-theme="monokai"] {
+  --bg: #272822;
+  --bg-2: #1e1f1c;
+  --bg-3: #3e3d32;
+  --card: #2d2e27;
+  --border: #49483e;
+  --fg: #f8f8f2;
+  --muted: #75715e;
+  --muted-2: #a59f85;
+  --brand: #f92672;
+  --brand-foreground: #272822;
+  --debug: #75715e;
+  --info: #66d9ef;
+  --warning: #e6db74;
+  --error: #f92672;
+  --critical: #fd971f;
+  --live-dot: #a6e22e;
+  --err-dot: #f92672;
+  --mark-bg: rgba(230, 219, 116, 0.3);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.016);
+}
+
+[data-theme="one-dark"] {
+  --bg: #282c34;
+  --bg-2: #21252b;
+  --bg-3: #2c313a;
+  --card: #2d323b;
+  --border: #3e4451;
+  --fg: #abb2bf;
+  --muted: #5c6370;
+  --muted-2: #828997;
+  --brand: #61afef;
+  --brand-foreground: #282c34;
+  --debug: #5c6370;
+  --info: #56b6c2;
+  --warning: #e5c07b;
+  --error: #e06c75;
+  --critical: #c678dd;
+  --live-dot: #98c379;
+  --err-dot: #e06c75;
+  --mark-bg: rgba(229, 192, 123, 0.28);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.016);
+}
+
+[data-theme="solarized-dark"] {
+  --bg: #002b36;
+  --bg-2: #073642;
+  --bg-3: #0a4a5a;
+  --card: #073642;
+  --border: #0f4c5c;
+  --fg: #93a1a1;
+  --muted: #586e75;
+  --muted-2: #657b83;
+  --brand: #268bd2;
+  --brand-foreground: #002b36;
+  --debug: #586e75;
+  --info: #2aa198;
+  --warning: #b58900;
+  --error: #dc322f;
+  --critical: #d33682;
+  --live-dot: #859900;
+  --err-dot: #dc322f;
+  --mark-bg: rgba(181, 137, 0, 0.3);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.014);
+}
+
+[data-theme="gruvbox-dark"] {
+  --bg: #282828;
+  --bg-2: #1d2021;
+  --bg-3: #3c3836;
+  --card: #32302f;
+  --border: #504945;
+  --fg: #ebdbb2;
+  --muted: #928374;
+  --muted-2: #a89984;
+  --brand: #fe8019;
+  --brand-foreground: #282828;
+  --debug: #928374;
+  --info: #83a598;
+  --warning: #fabd2f;
+  --error: #fb4934;
+  --critical: #d3869b;
+  --live-dot: #b8bb26;
+  --err-dot: #fb4934;
+  --mark-bg: rgba(250, 189, 47, 0.28);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.016);
+}
+
+[data-theme="catppuccin-mocha"] {
+  --bg: #1e1e2e;
+  --bg-2: #181825;
+  --bg-3: #313244;
+  --card: #232336;
+  --border: #313244;
+  --fg: #cdd6f4;
+  --muted: #6c7086;
+  --muted-2: #9399b2;
+  --brand: #cba6f7;
+  --brand-foreground: #1e1e2e;
+  --debug: #6c7086;
+  --info: #89b4fa;
+  --warning: #f9e2af;
+  --error: #f38ba8;
+  --critical: #eba0ac;
+  --live-dot: #a6e3a1;
+  --err-dot: #f38ba8;
+  --mark-bg: rgba(249, 226, 175, 0.28);
+  --shadow-soft: 0 1px 2px #0000004d, 0 8px 24px -12px #0000008c;
+  --shadow-lift: 0 2px 4px #00000059, 0 18px 40px -16px #00000099;
+  --grain: rgba(255, 255, 255, 0.016);
 }
 
 html,
@@ -126,6 +359,30 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint warm grain so large paper fills don't read as flat — matches the
+   reference dashboard's editorial texture. */
+body {
+  background-image: radial-gradient(var(--grain) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+/* Editorial display headings — opt in with `font-display`.  Scoped to an
+   explicit utility (not all h1–h3) so the viewer's tiny uppercase labels
+   stay in the grotesk. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--brand-foreground);
 }
 
 * {

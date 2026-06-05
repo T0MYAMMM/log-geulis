@@ -18,7 +18,7 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     LOG_DIR=/app/data/logs \
-    APP_TITLE="Log Visualizer" \
+    APP_TITLE="Log Geulis" \
     PORT=8989
 
 # Copy only the standalone output + the static assets + the public folder.

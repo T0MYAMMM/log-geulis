@@ -1,6 +1,7 @@
 .git
 .gitignore
 node_modules
+template-personal-brand-os
 .next
 .env*
 README.md

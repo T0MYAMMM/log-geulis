@@ -94,7 +94,13 @@ export type SortDirection = "asc" | "desc";
 /** Per-pane state in the split view. */
 export interface PaneState {
   id: "A" | "B";
-  filePath: string | null;       // null until the user picks a file
+  /**
+   * The pane's data source. A pane shows EITHER a live server file
+   * (`filePath`) OR an in-browser pasted/uploaded source (`pastedSourceId`)
+   * — never both. Selecting one clears the other.
+   */
+  filePath: string | null;       // null until the user picks a server file
+  pastedSourceId: string | null; // null unless a pasted/uploaded source is active
   levelFilters: Record<LogLevel, boolean>;
   search: string;
   timeRange: TimeRange;

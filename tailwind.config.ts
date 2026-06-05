@@ -18,12 +18,15 @@ const config: Config = {
         bg: "var(--bg)",
         "bg-2": "var(--bg-2)",
         "bg-3": "var(--bg-3)",
+        card: "var(--card)",
         border: "var(--border)",
         fg: "var(--fg)",
         muted: "var(--muted)",
         "muted-2": "var(--muted-2)",
         accent: "var(--accent)",
         "accent-soft": "var(--accent-soft)",
+        brand: "var(--brand)",
+        "brand-foreground": "var(--brand-foreground)",
 
         debug: "var(--debug)",
         info: "var(--info)",
@@ -33,7 +36,15 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
+        display: ["var(--font-display)"],
         mono: ["var(--font-mono)"],
+      },
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+        lift: "var(--shadow-lift)",
+      },
+      borderRadius: {
+        xl: "calc(var(--radius) + 4px)",
       },
     },
   },

@@ -2,7 +2,7 @@
 #
 # Defaults:
 #   - Mounts ./data/logs:/app/data/logs:ro so files dropped into
-#     log-visualizer/data/logs/ are immediately visible.
+#     log-geulis/data/logs/ are immediately visible.
 #   - Override the source path with LOG_DIR before `docker compose up`,
 #     for example:
 #
@@ -16,9 +16,9 @@
 #         - /var/log/myapp:/extra/myapp:ro
 
 services:
-  log-visualizer:
+  log-geulis:
     build: .
-    container_name: log-visualizer
+    container_name: log-geulis
     ports:
       - "8989:8989"
     volumes:

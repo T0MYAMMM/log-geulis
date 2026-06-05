@@ -14,7 +14,7 @@ export function SplitViewer() {
   return (
     <PanelGroup
       direction="vertical"
-      autoSaveId="log-visualizer-split"
+      autoSaveId="log-geulis-split"
       className="flex-1"
     >
       <Panel defaultSize={50} minSize={15}>
