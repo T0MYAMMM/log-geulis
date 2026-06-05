@@ -6,7 +6,11 @@ import { useAppStore } from "@/store/useAppStore";
 import type { FileMeta, FilesResponse } from "@/lib/types";
 
 /**
- * File tree — grouped by date / hour, newest first.
+ * File tree — grouped by host / date / hour, newest first.
+ *
+ * The host layer only appears once real remote hosts show up: a single
+ * "local" host (the legacy/local-only deployment) renders flat, exactly as
+ * before, so nothing changes for users who never ingest from elsewhere.
  *
  * Click a file → set the active pane's file.  When split view is on, an
  * extra "→B" button appears so the user can target the other pane without
@@ -54,7 +58,10 @@ export function FileTree() {
     };
   }, [logRoot]);
 
-  const grouped = useMemo(() => groupByDate(files), [files]);
+  const byHost = useMemo(() => groupByHost(files), [files]);
+  // Hide the host layer when the only host is the legacy/local one.
+  const showHostHeaders =
+    byHost.length > 1 || (byHost.length === 1 && byHost[0][0] !== "local");
 
   if (loading) {
     return <Empty>Loading…</Empty>;
@@ -68,7 +75,16 @@ export function FileTree() {
 
   return (
     <div className="flex-1 overflow-y-auto py-2">
-      {grouped.map(([date, hours]) => (
+      {byHost.map(([host, grouped]) => (
+        <div key={host} className="mb-2">
+          {showHostHeaders ? (
+            <div className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg">
+              <span className="text-muted-2">▸</span>
+              <span className="truncate">{host === "local" ? "local" : host}</span>
+            </div>
+          ) : null}
+          <div className={showHostHeaders ? "ml-1.5" : undefined}>
+            {grouped.map(([date, hours]) => (
         <div key={date} className="mb-1">
           <div className="px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
             {date}
@@ -125,6 +141,9 @@ export function FileTree() {
             </div>
           ))}
         </div>
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );
@@ -139,6 +158,18 @@ function Empty({ children }: { children: React.ReactNode }) {
 // ── Grouping + formatting helpers ────────────────────────────────────────────
 
 type Grouped = Array<[string, Array<[string, FileMeta[]]>]>;
+type HostGrouped = Array<[string, Grouped]>;
+
+/** Group files by host (insertion order = mtime-desc), each into date/hour. */
+function groupByHost(files: FileMeta[]): HostGrouped {
+  const byHost = new Map<string, FileMeta[]>();
+  for (const f of files) {
+    const h = f.host || "local";
+    if (!byHost.has(h)) byHost.set(h, []);
+    byHost.get(h)!.push(f);
+  }
+  return [...byHost.entries()].map(([host, hostFiles]) => [host, groupByDate(hostFiles)]);
+}
 
 function groupByDate(files: FileMeta[]): Grouped {
   // Preserve mtime-desc ordering inside the buckets by walking the input
