@@ -29,6 +29,7 @@ export interface LogEntry {
 export interface FileMeta {
   path: string;                 // relative to root, forward slashes
   name: string;                 // leaf filename
+  host: string;                 // source host; "local" for the legacy layout
   date: string | null;          // YYYY-MM-DD when the layout matches
   hour: string | null;          // HH when the layout matches
   size: number;                 // bytes
