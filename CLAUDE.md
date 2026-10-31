@@ -102,6 +102,14 @@ Add a file sink that writes there:
    produces an exact expected line (lock the format down so it can't drift).
 3. Run the project's own test + lint suite; fix fallout.
 
+> **Shipping from another machine?** If the project runs on a different host
+> (often behind NAT) than the visualizer, don't share a filesystem — **push**
+> the lines to the visualizer's ingest endpoint instead. Point a file sink at
+> the partitioned layout *and* a forwarder at `POST /api/ingest`; the server
+> writes them under `{root}/{host}/{date}/{hour}/…` and everything renders the
+> same. See [docs/INGEST.md](docs/INGEST.md) for the protocol, server config,
+> and a ready-to-run reference forwarder (`tools/forwarder/`).
+
 ### Definition of done
 
 - [ ] Inventory written and change confirmed with the user.
