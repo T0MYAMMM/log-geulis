@@ -197,3 +197,31 @@ scraper run). No real personal data, credentials or client names.
 6. **System font stacks.** Figma uses Roboto and Cascadia Code/Roboto Mono as stand-ins; real rendering varies per OS.
 7. **Hard-coded values outside tokens:** `text-white`, the popover `shadow-lg`, the live-dot glow `color-mix`, and the `hover:brightness-95` on primary buttons.
 8. **`LiveDot` `closed`** looks the same as `idle`.
+
+## Build status (2026-12-06)
+
+Built: Foundations, Icons, and all four component pages. Not built yet: the
+screens (D1–D8, M1–M2) and the QA pass. The Figma MCP daily limit
+(Education plan: 200 calls/day, 10/min) ran out before the screens started.
+
+| Page | Node | Contents |
+|---|---|---|
+| Cover | `0:1` | cover frame `3:454` |
+| Foundations | `1:2` | board `3:2` |
+| Icons | `1:3` | 16 glyph icons + 2 checkbox icons |
+| Components / Controls | `1:4` | Button `6:32`, IconButton `6:53`, ToggleButton `6:94`, SortToggle `6:111`, TextInput `6:124`, LevelChip `7:53`, RefreshPicker `7:150`, ZoomControl `7:181`, ThemeToggle `7:202`, TimePickerTrigger `7:221` |
+| Components / Shell | `1:5` | PaneBadge `13:10`, LiveDot `13:19`, ResizeHandle `13:22`, PathControl `13:55`, PaneToolbar `13:283`, Sidebar `13:512`, SidebarMultiHost `13:513`, Header `13:567` |
+| Components / Content | `1:6` | LevelBadge `9:15`, Token `9:56`, SearchMark `9:59`, LogRow `10:184`, Tree headers `10:188`/`10:191`/`10:193`, TreeFileItem `10:274`, EmptyState `10:285` |
+| Components / Overlays | `1:7` | QuickRangeItem `14:8`, TimeField `14:23`, TimePickerPopover `14:24` |
+| Screens / Desktop | `1:8` | empty |
+| Screens / Mobile | `1:9` | empty |
+
+Counts so far: 118 variables (Primitives 47, Theme 43 × Light/Dark, Spacing 20,
+Radius 5, Type 3), 16 text styles, 2 effect styles, 18 icons, 23 component sets
+with 163 variants, plus 7 single components.
+
+Deviations from the plan, found while building:
+- Figma variable names cannot contain dots: `space/0_5`, `space/1_5`, `space/2_5`, `space/3_5`.
+- `glow/live` keeps a fixed `#1a7f37` at 60%, because binding it to `status/live-dot` dropped the alpha. It does not follow Dark mode.
+- `⛓` (lock off) renders as a missing-glyph box in Figma, the same OS-dependent problem as gap 5.
+- `PaneToolbar` with split on needs about 1188px but has 1140px at a 1440 window; the code has the same overflow and only truncates the file path.
