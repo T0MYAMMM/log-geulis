@@ -198,11 +198,13 @@ scraper run). No real personal data, credentials or client names.
 7. **Hard-coded values outside tokens:** `text-white`, the popover `shadow-lg`, the live-dot glow `color-mix`, and the `hover:brightness-95` on primary buttons.
 8. **`LiveDot` `closed`** looks the same as `idle`.
 
-## Build status (2026-12-06)
+## Build status (2026-12-07)
 
-Built: Foundations, Icons, and all four component pages. Not built yet: the
-screens (D1–D8, M1–M2) and the QA pass. The Figma MCP daily limit
-(Education plan: 200 calls/day, 10/min) ran out before the screens started.
+All pages are built: Foundations, Icons, the four component pages, 9 desktop
+screens and 2 mobile screens. The 2026-12-06 session built everything up to the
+components, until the Figma MCP daily limit ran out (Education plan: 200 calls/day,
+10/min). The 2026-12-07 session built the screens and ran QA, using 27 Figma
+MCP calls.
 
 | Page | Node | Contents |
 |---|---|---|
@@ -213,10 +215,10 @@ screens (D1–D8, M1–M2) and the QA pass. The Figma MCP daily limit
 | Components / Shell | `1:5` | PaneBadge `13:10`, LiveDot `13:19`, ResizeHandle `13:22`, PathControl `13:55`, PaneToolbar `13:283`, Sidebar `13:512`, SidebarMultiHost `13:513`, Header `13:567` |
 | Components / Content | `1:6` | LevelBadge `9:15`, Token `9:56`, SearchMark `9:59`, LogRow `10:184`, Tree headers `10:188`/`10:191`/`10:193`, TreeFileItem `10:274`, EmptyState `10:285` |
 | Components / Overlays | `1:7` | QuickRangeItem `14:8`, TimeField `14:23`, TimePickerPopover `14:24` |
-| Screens / Desktop | `1:8` | empty |
-| Screens / Mobile | `1:9` | empty |
+| Screens / Desktop | `1:8` | D1 `17:3`, D2 `17:411`, D3 `17:442`, D4 `17:578`, D5 `19:868`, D6 `19:1204`, D6b (no match) `19:1505`, D7 `20:1229`, D8 `20:1996` |
+| Screens / Mobile | `1:9` | M1 `21:981`, M2 `21:1281` |
 
-Counts so far: 118 variables (Primitives 47, Theme 43 × Light/Dark, Spacing 20,
+Counts: 118 variables (Primitives 47, Theme 43 × Light/Dark, Spacing 20,
 Radius 5, Type 3), 16 text styles, 2 effect styles, 18 icons, 23 component sets
 with 163 variants, plus 7 single components.
 
@@ -225,3 +227,108 @@ Deviations from the plan, found while building:
 - `glow/live` keeps a fixed `#1a7f37` at 60%, because binding it to `status/live-dot` dropped the alpha. It does not follow Dark mode.
 - `⛓` (lock off) renders as a missing-glyph box in Figma, the same OS-dependent problem as gap 5.
 - `PaneToolbar` with split on needs about 1188px but has 1140px at a 1440 window; the code has the same overflow and only truncates the file path.
+
+## QA pass (2026-12-07)
+
+### The 13px root
+
+`app/globals.css` sets `html { font-size: 13px }`. Every Tailwind rem class is
+therefore 13/16 of its nominal size: `p-2` is 6.5px, `text-sm` is 11.375px,
+`h-12` is 39px, `rounded` is 3.25px. Arbitrary px classes (`text-[11px]`,
+`w-[300px]`, `text-[12px]`) keep their value. The first build used a 16px base,
+so the QA pass rescaled:
+- `Spacing`: `space/0_5` 1.625, `1` 3.25, `1_5` 4.875, `2` 6.5, `2_5` 8.125,
+  `3` 9.75, `3_5` 11.375, `4` 13, `7` 22.75, `8` 26; `layout/header-h` 39,
+  `layout/search-w` 143.
+- `Radius`: `radius/default` 3.25.
+- Text styles `UI/Title` and `UI/Empty`: 11.375 / 16.25.
+- Fixed sizes: PaneBadge 16.25, LiveDot 6.5, IconButton Ghost 19.5 × 19.5 and
+  Bordered 26 × 22.75.
+- The Foundations labels show the rendered px values and a note on the root size.
+
+### Other fixes
+
+- Removed a stray left stroke on every `LogRow` variant and on the non-active
+  `TreeFileItem` variants.
+- D7 pane B rows were cloned from rows with bold ranges; weights are back to
+  Regular except on `tok/key|bool|keyword|method|status` ranges, as in the code.
+- D7 and the `SidebarMultiHost` component had the host name written into the
+  chevron text ("SCRAPER-01 SCRAPER-01"). Each header now shows `▸` and its host
+  name. D7 shows the SPLIT toggle pressed.
+
+### Checks
+
+- Every screen is built from component instances. Check scripts found 0 detached
+  instances, and 0 SOLID fills or strokes outside instances that are not bound
+  to a variable.
+- The Figma screenshots of D1, D5, D7 and M1 were compared side by side with the
+  running app at 1440 × 900 and 390 × 844. Layout, sizes and colours match after
+  the rescale.
+
+### Differences between the Figma screens and the app
+
+1. **Search highlight (D6).** Figma text cannot give one character range its own
+   background, so `SearchMark` is a separate component and the D6 rows show
+   the match without its yellow background.
+2. **Keyword tokens** such as "Loaded" and "Capturing" use the default text colour
+   in the Figma rows, but the tokenizer colours them.
+3. **The job tag** (`[job=…]`) has no tinted background inside Figma rows.
+4. **The DEBUG chip** is checked in the Figma screens, but the app starts with DEBUG
+   off.
+5. **The default range.** The app starts on "Last 1 hour". With the sample data
+   (dated 2026-08-17), that shows the no-match state. The screens show the rows
+   as if the range covered them.
+6. **Not rescaled:** the ZoomControl value box and the `text-xs` sizes (9.75px)
+   for the zoom value and the no-match text. `UI/Small` stays 12, because the quick
+   ranges use `text-[12px]`.
+
+### UI-RULES (`~/products/antarmoeka/rules/UI-RULES.md`)
+
+Reviewed at 1440 × 900 and 390 × 844, light and dark.
+
+| Rule | Result | Where |
+|---|---|---|
+| OVER-02 no horizontal overflow | FAIL in code | M1/M2: the 300px sidebar leaves 90px for the pane (gap 1) |
+| OVER-03 truncation | PASS | path in the pane toolbar truncates with an ellipsis; sidebar names fit |
+| SLOP-02 emoji as icons | FAIL in code | 🌙 🔗 ⏱ ⛓ (gap 5) |
+| COLOR contrast | FAIL in code | white on accent in Dark is about 2.1:1 (gap 4) |
+| STATE empty / loading / error | PASS | D3, D4, D5, D6b |
+| STATE focus / disabled | FAIL in code | no focus-visible on buttons, no disabled states (gaps 2–3) |
+
+### antislop Delivery Gate (mode: during)
+
+The file rebuilds the existing app as it is; it is not a new design direction.
+So FAIL lines below are code gaps that the Figma file records, not Figma
+defects. A DESIGN.md was not written for the same reason.
+
+**Hard Gate**
+- R-03 responsive / no overflow: **FAIL (code).** M1/M2 document the overflow.
+- R-25 contrast: **FAIL (code).** White on Dracula purple is about 2.1:1.
+- R-32 keyboard focus: **FAIL (code).** Buttons have no focus-visible style.
+- R-23 no invented assets: **PASS.** No logos, avatars or illustrations were added.
+- R-18 / C-5 no fake data: **PASS.** Sample data from `data/logs/`, with `api.example.com`,
+  made-up products and hosts `scraper-01` / `api-edge-02`. No real people, credentials
+  or clients.
+- R-26 working controls: **PASS.** Every control in the file exists in the code.
+
+**Purpose-Gate**
+- Colour: **PASS.** GitHub Light and Dracula palettes come from the code; the accent
+  appears on the selected file, primary buttons, the active pane and links only.
+- Shadow / glow: **PASS.** One elevation (time picker popover) and one glow (live dot,
+  marks a real live state).
+- Left stripe: **PASS.** Only the active file item has one, and it marks the selection.
+- Icons: **FAIL (code).** Emoji glyphs (SLOP-02), kept to match the app.
+
+**Liveliness**
+- **PASS.** The design is a working log viewer with real token colours and level
+  badges. It is dense, monospaced where the content is code, and has no
+  decoration with no purpose.
+
+**Craftsmanship**
+- C-1 intentionality: **PASS.** Every token maps to a CSS variable in `globals.css`.
+- C-2 functional completeness: **PASS.** Screens are built only from components
+  that exist in code.
+- C-3 content-driven composition: **PASS.** The screens are the app's own states.
+- C-4 resilience: **PARTIAL.** Empty, loading, error and no-match states are covered.
+  Mobile, focus and disabled states are missing in code (gaps 1–3).
+- C-5 evidence: **PASS.** No claims or statistics.
